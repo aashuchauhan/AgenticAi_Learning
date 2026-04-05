@@ -1,0 +1,49 @@
+!pip install google-generativeai --quiet
+import google.generativeai as genai
+import os
+from datetime  import datetime
+
+#setup api key
+GOOGLE_API_KEY = "AIzaSyAovUTEZ6eX2ARFDJlwbI5ECyVpA-rJ2fs"
+genai.configure(api_key = GOOGLE_API_KEY)
+
+#setup model
+model = genai.GenerativeModel("gemini-flash-latest")
+
+#first agent
+def symptom_agent(input_text):
+  print("\n Symptom agent ::")
+  response = model.generate_content(f"classify the sererity of this symptom and suggest possible condition :: {input_text} in 300 words maximum")
+  print(response.text)
+  return response.text
+
+# second schedular agent
+def schedular_agent(symptom_severity_summary):
+  print("\n Schedular agent ::")
+  response =  model.generate_content(f"based on summary suggest next steps for the patient :: {symptom_severity_summary} in 300 words maximum")
+  print(response.text)
+  return response.text
+
+#Third Agent
+def follow_up_agent():
+  print("/n followup agent ")
+  response = model.generate_content("What follow up question should Doctor ask to understand condition of patient better in 300 words maximum")
+  print(response.text)
+  return response.text
+
+#Fourth agent logging agent 
+def logging_agent(name , pid , input_text , output_text):
+  print("\n Logging agent ::")
+  log_entry = f"\n Time :: {datetime.now()} \nPatient name :: {name} , \nId :: {pid} \n Input :: {input_text} \n Patent summary :: {output_text}"
+  with open("prescription_summary.txt" , "a") as f:
+    f.write(log_entry)
+
+#Define user input
+name = input("Enter patient name :: ")
+pid = input(" Enter patient ID ::")
+user_input = input(" enter patient symptoms ::")
+
+severity = symptom_agent(user_input)
+next_steps = schedular_agent(severity)
+followups = follow_up_agent()
+logging_agent(name , pid , user_input , severity + "/n" + next_steps + "/n" + followups)
